@@ -6,11 +6,47 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Student;
+
+
+
 
 class AuthController extends Controller
 {
     // REGISTER
+
     public function register(Request $request)
+{
+    $validated = $request->validate([
+        'email' => 'required|email|unique:users,email',
+        'password' => 'required|min:6',
+    ]);
+
+    $user = User::create([
+        'email' => $validated['email'],
+        'password' => bcrypt($validated['password']),
+        'role' => 'student', // or dynamic
+    ]);
+
+    // Create the student row
+    $student = Student::create([
+        'user_id' => $user->user_id,
+        'name' => $request->name ?? '',
+        'email' => $user->email,
+    ]);
+
+    return response()->json([
+        'message' => 'User registered successfully',
+        'user' => $user,
+        'student' => $student
+    ]);
+}
+
+
+
+
+
+  /*  public function register(Request $request)
     {
         $fields = $request->validate([
             'email' => 'required|string|max:50|unique:users',
@@ -30,7 +66,7 @@ class AuthController extends Controller
             'user' => $user,
             'token' => $token
         ], 201);
-    }
+    }*/
 
     // LOGIN
     public function login(Request $request)

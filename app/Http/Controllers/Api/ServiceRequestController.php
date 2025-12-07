@@ -27,11 +27,18 @@ class ServiceRequestController extends Controller
     }
 
     // CREATE a new service request (used by the student)
-    public function store(Request $request)
+ public function store(Request $request)
 {
-    $user = $request->user(); // Get authenticated user
+    $user = $request->user();
 
-    // Validate the rest of the payload
+    // Ensure the authenticated user is a student
+    if (!$user || !$user->student) {
+        return response()->json([
+            'message' => 'This account is not linked to a student profile.'
+        ], 403);
+    }
+
+    // Validate the request
     $validated = $request->validate([
         'title'                => 'required|string|max:255',
         'details'              => 'required|string',
@@ -39,12 +46,11 @@ class ServiceRequestController extends Controller
         'submitted_at'         => 'nullable|date',
     ]);
 
-    // Auto-fill student_id
+    // Attach student_id automatically
     $validated['student_id'] = $user->student->student_id;
-
-    // admin_id is null by default
     $validated['admin_id'] = null;
 
+    // Create the request
     $serviceRequest = ServiceRequest::create($validated);
 
     return response()->json([
@@ -52,6 +58,7 @@ class ServiceRequestController extends Controller
         'data' => $serviceRequest
     ], 201);
 }
+
 
 
     // UPDATE existing request
