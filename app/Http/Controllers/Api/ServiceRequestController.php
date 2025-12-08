@@ -10,11 +10,12 @@ class ServiceRequestController extends Controller
 {
     // GET all service requests
     public function index()
-    {
-        return response()->json(
-            ServiceRequest::with(['student', 'admin'])->get()
-        );
-    }
+{
+    return ServiceRequest::with(['student', 'admin'])
+        ->latest()
+        ->get();
+}
+
 
     // GET single service request
     public function show($id)
@@ -27,37 +28,88 @@ class ServiceRequestController extends Controller
     }
 
     // CREATE a new service request (used by the student)
- public function store(Request $request)
+    /*
+public function store(Request $request)
 {
-    $user = $request->user();
 
-    // Ensure the authenticated user is a student
-    if (!$user || !$user->student) {
-        return response()->json([
-            'message' => 'This account is not linked to a student profile.'
-        ], 403);
-    }
+     return response()->json([
+        'auth_user' => auth()->user(),
+        'student_relation' => auth()->user()->student,
+    ], 200);
 
-    // Validate the request
+
+    
     $validated = $request->validate([
-        'title'                => 'required|string|max:255',
-        'details'              => 'required|string',
+        'title' => 'required|string',
+        'details' => 'required|string',
         'appointment_datetime' => 'required|date',
-        'submitted_at'         => 'nullable|date',
     ]);
 
-    // Attach student_id automatically
-    $validated['student_id'] = $user->student->student_id;
-    $validated['admin_id'] = null;
+    // Convert ISO string to MySQL DATETIME
+    $appointment = \Carbon\Carbon::parse($request->appointment_datetime)
+                ->format('Y-m-d H:i:s');
 
-    // Create the request
-    $serviceRequest = ServiceRequest::create($validated);
+    $user = $request->user();           // logged-in user
+    $student = $user->student;          // related student row
 
-    return response()->json([
-        'message' => 'Service request created successfully.',
-        'data' => $serviceRequest
-    ], 201);
+    if (!$student) {
+        return response()->json([
+            'error' => 'Student profile not found for this user.'
+        ], 400);
+    }
+
+    $serviceRequest = ServiceRequest::create([
+        'title' => $validated['title'],
+        'details' => $validated['details'],
+        'appointment_datetime' => $appointment,
+        'submitted_at' => now(),
+        'student_id' => $student->id,   // <-- FIXED
+        'admin_id' => null,
+
+
+
+        
+    ]
+
+);
+
+    return response()->json($serviceRequest, 201);
+}*/
+
+public function store(Request $request)
+{
+    $validated = $request->validate([
+        'title' => 'required|string',
+        'details' => 'required|string',
+        'appointment_datetime' => 'required|date',
+    ]);
+
+    // Convert ISO string to MySQL DATETIME
+    $appointment = \Carbon\Carbon::parse($request->appointment_datetime)
+                ->format('Y-m-d H:i:s');
+
+    $user = $request->user();           
+    $student = $user->student;          
+
+    if (!$student) {
+        return response()->json([
+            'error' => 'Student profile not found for this user.'
+        ], 400);
+    }
+
+    $serviceRequest = ServiceRequest::create([
+        'title' => $validated['title'],
+        'details' => $validated['details'],
+        'appointment_datetime' => $appointment,
+        'submitted_at' => now(),
+        'student_id' => $student->student_id,  // <-- FIXED HERE
+        'admin_id' => null,
+    ]);
+
+    return response()->json($serviceRequest, 201);
 }
+
+
 
 
 

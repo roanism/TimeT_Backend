@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Student;
+use App\Models\Admin;
 
 
 
@@ -14,7 +15,7 @@ use App\Models\Student;
 class AuthController extends Controller
 {
     // REGISTER
-
+/*
     public function register(Request $request)
 {
     $validated = $request->validate([
@@ -41,32 +42,56 @@ class AuthController extends Controller
         'student' => $student
     ]);
 }
+*/
+public function register(Request $request)
+{
+    $validated = $request->validate([
+        'email' => 'required|email|unique:users,email',
+        'password' => 'required|min:6',
+        'role' => 'required|in:admin,student',
+        'name' => 'nullable|string'
+    ]);
 
+    // Create User
+    $user = User::create([
+        'email' => $validated['email'],
+        'password' => bcrypt($validated['password']),
+        'role' => $validated['role'],
+    ]);
 
-
-
-
-  /*  public function register(Request $request)
-    {
-        $fields = $request->validate([
-            'email' => 'required|string|max:50|unique:users',
-            'password' => 'required|min:6',
-            'role' => 'required|in:admin,student',
+    // If STUDENT → Create student record
+    if ($validated['role'] === 'student') {
+        $student = Student::create([
+            'user_id' => $user->user_id,
+            'name' => $validated['name'] ?? '',
+            'email' => $user->email,
         ]);
+    }
 
-        $user = User::create([
-            'email' => $fields['email'],
-            'password' => bcrypt($fields['password']),
-            'role' => $fields['role'],
+    // If ADMIN → Create admin profile
+    if ($validated['role'] === 'admin') {
+        $admin = Admin::create([
+            'user_id' => $user->user_id,
+            'name' => $validated['name'] ?? '',
+            'email' => $user->email,
         ]);
+    }
 
-        $token = $user->createToken('token_auth')->plainTextToken;
+    // Issue token
+    $token = $user->createToken('token_auth')->plainTextToken;
 
-        return response()->json([
-            'user' => $user,
-            'token' => $token
-        ], 201);
-    }*/
+    return response()->json([
+        'user' => $user,
+        'token' => $token
+    ], 201);
+}
+
+
+
+
+
+
+
 
     // LOGIN
     public function login(Request $request)

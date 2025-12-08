@@ -9,7 +9,10 @@ class Student extends Model
 {
     use HasFactory;
 
-    protected $primaryKey = 'student_id';
+    protected $primaryKey = 'student_id';   // <--- ADD THIS
+    public $incrementing = true;
+    protected $keyType = 'int';
+    
     protected $fillable = [
         'user_id', 'name', 'email', 'contact_number',
         'course', 'year', 'program', 'address'
