@@ -16,33 +16,6 @@ class AuthController extends Controller
 {
     // REGISTER
 /*
-    public function register(Request $request)
-{
-    $validated = $request->validate([
-        'email' => 'required|email|unique:users,email',
-        'password' => 'required|min:6',
-    ]);
-
-    $user = User::create([
-        'email' => $validated['email'],
-        'password' => bcrypt($validated['password']),
-        'role' => 'student', // or dynamic
-    ]);
-
-    // Create the student row
-    $student = Student::create([
-        'user_id' => $user->user_id,
-        'name' => $request->name ?? '',
-        'email' => $user->email,
-    ]);
-
-    return response()->json([
-        'message' => 'User registered successfully',
-        'user' => $user,
-        'student' => $student
-    ]);
-}
-*/
 public function register(Request $request)
 {
     $validated = $request->validate([
@@ -71,6 +44,62 @@ public function register(Request $request)
     // If ADMIN → Create admin profile
     if ($validated['role'] === 'admin') {
         $admin = Admin::create([
+            'user_id' => $user->user_id,
+            'name' => $validated['name'] ?? '',
+            'email' => $user->email,
+        ]);
+    }
+
+    // Issue token
+    $token = $user->createToken('token_auth')->plainTextToken;
+
+    return response()->json([
+        'user' => $user,
+        'token' => $token
+    ], 201);
+}
+*/
+public function register(Request $request)
+{
+    $validated = $request->validate([
+        'email' => 'required|email|unique:users,email',
+        'password' => 'required|min:6',
+        'role' => 'required|in:admin,student',
+        'name' => 'nullable|string',
+
+        // Optional student fields
+        'contact_number' => 'nullable|string|max:50',
+        'course' => 'nullable|string|max:255',
+        'year' => 'nullable|string|max:50',
+        'program' => 'nullable|string|max:255',
+        'address' => 'nullable|string|max:255',
+    ]);
+
+    // Create User
+    $user = User::create([
+        'email' => $validated['email'],
+        'password' => bcrypt($validated['password']),
+        'role' => $validated['role'],
+        'name' => $validated['name'] ?? null,
+    ]);
+
+    // If STUDENT → Create student profile
+    if ($validated['role'] === 'student') {
+        Student::create([
+            'user_id' => $user->user_id,
+            'name' => $validated['name'] ?? '',
+            'email' => $user->email,
+            'contact_number' => $validated['contact_number'] ?? null,
+            'course' => $validated['course'] ?? null,
+            'year' => $validated['year'] ?? null,
+            'program' => $validated['program'] ?? null,
+            'address' => $validated['address'] ?? null,
+        ]);
+    }
+
+    // If ADMIN → Create admin profile
+    if ($validated['role'] === 'admin') {
+        Admin::create([
             'user_id' => $user->user_id,
             'name' => $validated['name'] ?? '',
             'email' => $user->email,
