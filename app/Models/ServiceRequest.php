@@ -14,9 +14,11 @@ class ServiceRequest extends Model
     protected $fillable = [
         'student_id',
         'admin_id',
+        'type',
         'title',
         'details',
         'appointment_datetime',
+        'status',
         'submitted_at',
         'status'
     ];

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\ServiceRequest;
 use Illuminate\Http\Request;
+use App\Models\Student;
+use Illuminate\Support\Facades\Auth;
 
 class ServiceRequestController extends Controller
 {
@@ -27,58 +29,28 @@ class ServiceRequestController extends Controller
             : response()->json(['error' => 'Request not found'], 404);
     }
 
-    // CREATE a new service request (used by the student)
-    /*
-public function store(Request $request)
-{
 
-     return response()->json([
-        'auth_user' => auth()->user(),
-        'student_relation' => auth()->user()->student,
-    ], 200);
+       public function myRequests()
+    {
+        $student = Student::where('user_id', Auth::id())->first();
 
+        if (!$student) {
+            return response()->json(['message' => 'Student not found'], 404);
+        }
 
-    
-    $validated = $request->validate([
-        'title' => 'required|string',
-        'details' => 'required|string',
-        'appointment_datetime' => 'required|date',
-    ]);
+        $requests = ServiceRequest::where('student_id', $student->student_id)
+            ->orderBy('created_at', 'desc')
+            ->get();
 
-    // Convert ISO string to MySQL DATETIME
-    $appointment = \Carbon\Carbon::parse($request->appointment_datetime)
-                ->format('Y-m-d H:i:s');
-
-    $user = $request->user();           // logged-in user
-    $student = $user->student;          // related student row
-
-    if (!$student) {
-        return response()->json([
-            'error' => 'Student profile not found for this user.'
-        ], 400);
+        return response()->json($requests);
     }
 
-    $serviceRequest = ServiceRequest::create([
-        'title' => $validated['title'],
-        'details' => $validated['details'],
-        'appointment_datetime' => $appointment,
-        'submitted_at' => now(),
-        'student_id' => $student->id,   // <-- FIXED
-        'admin_id' => null,
-
-
-
-        
-    ]
-
-);
-
-    return response()->json($serviceRequest, 201);
-}*/
-
+    // CREATE a new service request (used by the student)
+   
 public function store(Request $request)
 {
     $validated = $request->validate([
+        'type' => 'required|string',
         'title' => 'required|string',
         'details' => 'required|string',
         'appointment_datetime' => 'required|date',
@@ -98,9 +70,11 @@ public function store(Request $request)
     }
 
     $serviceRequest = ServiceRequest::create([
+        'type' => $validated['type'],
         'title' => $validated['title'],
         'details' => $validated['details'],
         'appointment_datetime' => $appointment,
+        'status' => 'Pending',
         'submitted_at' => now(),
         'student_id' => $student->student_id,  // <-- FIXED HERE
         'admin_id' => null,
@@ -131,6 +105,22 @@ public function store(Request $request)
 
         return response()->json($req);
     }
+    public function updateStatus(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:pending,approved,rejected',
+        ]);
+
+        $req = ServiceRequest::findOrFail($id);
+        $req->status = $request->status;
+        $req->save();
+
+        return response()->json([
+            'message' => 'Status updated',
+            'request' => $req
+        ]);
+    }
+
 
     // DELETE request
     public function destroy($id)

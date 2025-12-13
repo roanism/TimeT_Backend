@@ -9,13 +9,12 @@ return new class extends Migration {
         Schema::create('students', function (Blueprint $table) {
             $table->id('student_id');
             $table->unsignedBigInteger('user_id');
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->string('contact_number')->nullable();
-            $table->string('course')->nullable();
-            $table->string('year')->nullable();
-            $table->string('program')->nullable();
-            $table->text('address')->nullable();
+            $table->string('college_id')->nullable();
+            $table->string('first_name');
+            $table->string('last_name');
+            $table->string('middle_initial')->nullable();
+            $table->string('course');
+            $table->string('year_level');
             $table->timestamps();
 
             $table->foreign('user_id')

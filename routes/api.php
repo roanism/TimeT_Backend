@@ -48,6 +48,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('service-requests/{id}', [ServiceRequestController::class, 'show']);
         Route::put('service-requests/{id}', [ServiceRequestController::class, 'update']);
         Route::delete('service-requests/{id}', [ServiceRequestController::class, 'destroy']);
+        Route::put('/admin/request/{id}/status', [ServiceRequestController::class, 'updateStatus']);
     });
 
 
@@ -66,7 +67,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // Student can ONLY CREATE service requests
         Route::post('service-requests', [ServiceRequestController::class, 'store']);
-
+        Route::get('my/service-requests', [ServiceRequestController::class, 'myRequests']);
         // Student notifications
         Route::get('notifications', [NotificationController::class, 'index']);
     });

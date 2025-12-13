@@ -27,8 +27,12 @@ class StudentController extends Controller
     {
         $data = $request->validate([
             'user_id' => 'required|exists:users,user_id',
-            'name' => 'required',
-            'email' => 'required|email|unique:students',
+            'first_name' => 'required',
+            'last_name' => 'required',
+            'middle_initial' => 'nullable',
+            'college_id' => 'required',
+            'course' => 'required',
+            'year_level' => 'required'
         ]);
 
         $student = Student::create($data);

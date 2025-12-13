@@ -12,12 +12,14 @@ return new class extends Migration {
             // from frontend
             $table->unsignedBigInteger('student_id');
             $table->string('title');
+            $table->string('type');
             $table->text('details');
             $table->timestamp('appointment_datetime');
+            $table->string('status')->default('Pending');
             $table->timestamp('submitted_at')->nullable();
 
             // admin handles approval later
-            $table->enum('status', ['Pending', 'Approved', 'Rejected'])->default('Pending');
+            $table->enum('request_status', ['Pending', 'Approved', 'Rejected'])->default('Pending');
             $table->unsignedBigInteger('admin_id')->nullable();
 
             $table->timestamps();

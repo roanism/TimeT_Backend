@@ -68,11 +68,12 @@ public function register(Request $request)
         'name' => 'nullable|string',
 
         // Optional student fields
-        'contact_number' => 'nullable|string|max:50',
-        'course' => 'nullable|string|max:255',
-        'year' => 'nullable|string|max:50',
-        'program' => 'nullable|string|max:255',
-        'address' => 'nullable|string|max:255',
+        'college_id' => 'nullable|string',
+        'first_name' => 'nullable|string',
+        'last_name' => 'nullable|string',
+        'middle_initial' => 'nullable|string',
+        'course' => 'nullable|string',
+        'year_level' => 'nullable|string',
     ]);
 
     // Create User
@@ -85,16 +86,16 @@ public function register(Request $request)
 
     // If STUDENT → Create student profile
     if ($validated['role'] === 'student') {
-        Student::create([
-            'user_id' => $user->user_id,
-            'name' => $validated['name'] ?? '',
-            'email' => $user->email,
-            'contact_number' => $validated['contact_number'] ?? null,
-            'course' => $validated['course'] ?? null,
-            'year' => $validated['year'] ?? null,
-            'program' => $validated['program'] ?? null,
-            'address' => $validated['address'] ?? null,
-        ]);
+    Student::create([
+        'user_id' => $user->user_id,
+        'first_name' => $validated['first_name'] ?? '',
+        'last_name' => $validated['last_name'] ?? '',
+        'middle_initial' => $validated['middle_initial'] ?? null,
+        'college_id' => $validated['college_id'] ?? null,
+        'course' => $validated['course'] ?? null,
+        'year_level' => $validated['year_level'] ?? null,
+    ]);
+
     }
 
     // If ADMIN → Create admin profile
@@ -104,6 +105,16 @@ public function register(Request $request)
             'name' => $validated['name'] ?? '',
             'email' => $user->email,
         ]);
+       Student::create([
+        'user_id' => $user->user_id,
+        'first_name' => $validated['first_name'] ?? '',
+        'last_name' => $validated['last_name'] ?? '',
+        'middle_initial' => $validated['middle_initial'] ?? null,
+        'college_id' => $validated['college_id'] ?? null,
+        'course' => $validated['course'] ?? null,
+        'year_level' => $validated['year_level'] ?? null,
+    ]);
+
     }
 
     // Issue token

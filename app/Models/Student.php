@@ -14,8 +14,8 @@ class Student extends Model
     protected $keyType = 'int';
     
     protected $fillable = [
-        'user_id', 'name', 'email', 'contact_number',
-        'course', 'year', 'program', 'address'
+        'user_id', 'college_id','first_name','last_name', 'middle_initial',
+        'course', 'year_level'
     ];
 
     public function user()
